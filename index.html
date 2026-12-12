@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Python 手機練習</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --text:#1d1f24; --muted:#5f6673; --border:#d8dce5;
+  --primary:#2563eb; --primary-text:#fff; --key:#eef1f7; --key-text:#1d1f24;
+  --out-bg:#0f172a; --out-text:#e2e8f0; --err:#ff7b72; --ok:#15803d; --bad:#b91c1c;
+  --ok-bg:#dcfce7; --bad-bg:#fee2e2; --code-bg:#fbfbfd;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1115; --card:#181b22; --text:#e6e8ee; --muted:#9aa3b2; --border:#2c313c;
+    --primary:#3b82f6; --primary-text:#fff; --key:#262b36; --key-text:#e6e8ee;
+    --out-bg:#0a0d13; --out-text:#e2e8f0; --err:#ff8a80; --ok:#4ade80; --bad:#f87171;
+    --ok-bg:#14301f; --bad-bg:#3a1717; --code-bg:#12151b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row.between{justify-content:space-between}
+h1{font-size:19px;margin:0}
+.progress{font-size:15px;color:var(--muted);white-space:nowrap}
+.modes{display:flex;gap:6px;margin-top:8px}
+button{font:inherit;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+button:active{transform:scale(.98)}
+.modes button{flex:1;font-weight:600}
+.modes button.active{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-bottom:8px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);padding:4px 8px}
+.ex-title{font-size:18px;font-weight:700;margin:4px 0}
+.ex-desc{white-space:pre-wrap;margin:4px 0 8px}
+.hint-row{display:flex;gap:8px;flex-wrap:wrap}
+.hint-row button{flex:1;min-width:120px}
+.hint,.solution{margin-top:8px;padding:8px 10px;border-left:4px solid var(--primary);background:var(--key);border-radius:6px;white-space:pre-wrap}
+.solution{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto}
+.hidden{display:none !important}
+.label-row{display:flex;justify-content:space-between;align-items:center;margin:6px 2px}
+.label-row .lbl{font-weight:600}
+.label-row button{min-height:36px;padding:4px 10px;font-size:14px}
+textarea.code{display:block;width:100%;min-height:220px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:16px;line-height:1.5;tab-size:4;-moz-tab-size:4;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--code-bg);color:var(--text);white-space:pre;overflow:auto}
+textarea.stdin{display:block;width:100%;min-height:64px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--code-bg);color:var(--text)}
+.toolbar{display:flex;gap:6px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.toolbar button{flex:0 0 auto;min-width:48px;min-height:44px;background:var(--key);color:var(--key-text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;font-weight:600;padding:6px 10px}
+.actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:4px 0 10px}
+.actions .run{background:var(--primary);color:var(--primary-text);border-color:var(--primary);font-weight:700;font-size:18px}
+pre.output{margin:0;min-height:90px;max-height:360px;overflow:auto;background:var(--out-bg);color:var(--out-text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.45;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
+pre.output .err{color:var(--err)}
+pre.output .info{color:#93c5fd}
+.test{border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.test.pass{background:var(--ok-bg);color:var(--text);border:1px solid var(--ok)}
+.test.fail{background:var(--bad-bg);color:var(--text);border:1px solid var(--bad)}
+.test .head{font-weight:700}
+.test.pass .head{color:var(--ok)}
+.test.fail .head{color:var(--bad)}
+.test pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:transparent;color:inherit}
+.summary{margin-top:8px;font-weight:700;font-size:16px}
+.summary.ok{color:var(--ok)}
+.summary.bad{color:var(--bad)}
+.small{font-size:13px;color:var(--muted)}
+.danger{color:var(--bad)}
+#loading{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#loading .box{background:var(--card);color:var(--text);border-radius:14px;padding:20px;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.spinner{width:36px;height:36px;margin:0 auto 12px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<div id="loading" role="status" aria-live="polite">
+  <div class="box">
+    <div class="spinner" id="spinner"></div>
+    <div id="loadingText">正在載入 Python 執行環境…<br><span class="small">第一次載入約需 10 MB，請稍候</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="row between">
+      <h1>🐍 Python 手機練習</h1>
+      <div class="progress" id="progress">已完成 0/20</div>
+    </div>
+    <div class="modes">
+      <button id="modePractice" class="active" type="button">📝 練習題</button>
+      <button id="modeFree" type="button">🧪 自由練習</button>
+    </div>
+  </header>
+
+  <section id="practicePanel">
+    <div class="nav">
+      <button id="prevBtn" type="button" aria-label="上一題">◀</button>
+      <select id="exerciseSelect" aria-label="選擇題目"></select>
+      <button id="nextBtn" type="button" aria-label="下一題">▶</button>
+    </div>
+    <div class="card">
+      <div class="ex-title" id="exTitle"></div>
+      <div class="ex-desc" id="exDesc"></div>
+      <div class="hint-row">
+        <button id="hintBtn" type="button">💡 顯示提示</button>
+        <button id="solutionBtn" type="button">📖 查看參考解答</button>
+      </div>
+      <div class="hint hidden" id="hint"></div>
+      <div class="solution hidden" id="solution"></div>
+    </div>
+  </section>
+
+  <section id="freePanel" class="hidden">
+    <div class="card small">自由練習：這裡可以隨意寫 Python 程式並執行，程式碼會自動儲存。</div>
+  </section>
+
+  <div class="label-row">
+    <span class="lbl">程式碼</span>
+    <button id="resetCodeBtn" type="button">↺ 重設程式碼</button>
+  </div>
+  <textarea id="editor" class="code" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="程式碼編輯區"></textarea>
+
+  <div class="toolbar" id="toolbar" aria-label="快速插入"></div>
+
+  <div class="label-row">
+    <span class="lbl">輸入資料 <span class="small">（每行對應一次 input()）</span></span>
+  </div>
+  <textarea id="stdin" class="stdin" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="例如：&#10;小明&#10;15" aria-label="輸入資料"></textarea>
+  <div class="small" id="stdinNote" style="margin:4px 2px 8px">程式執行到 input() 時，會依序讀取這裡的每一行；如果這裡的資料用完了，會跳出輸入視窗讓你輸入。</div>
+
+  <div class="actions">
+    <button id="runBtn" class="run" type="button" disabled>▶ 執行</button>
+    <button id="stopBtn" type="button" disabled>■ 停止</button>
+    <button id="clearBtn" type="button">清除輸出</button>
+  </div>
+
+  <div class="label-row"><span class="lbl">輸出結果</span><span class="small" id="status"></span></div>
+  <pre class="output" id="output"></pre>
+
+  <section id="checkSection">
+    <div class="actions" style="grid-template-columns:1fr;margin-top:10px">
+      <button id="checkBtn" class="run" type="button" disabled>✅ 檢查答案</button>
+    </div>
+    <div id="testResults"></div>
+  </section>
+
+  <footer>
+    <button id="clearAllBtn" type="button" class="danger">🗑 清除所有紀錄</button>
+    <div class="small" style="margin-top:6px">所有程式碼只儲存在這支手機的瀏覽器中，不會上傳。</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ===================== 練習題資料 ===================== */
+const EXERCISES = [
+  {id:"ex01", title:"第 1 題：印出文字",
+   desc:"請印出一行文字：\nHello, Python!",
+   starter:"# 在下面寫程式\n",
+   hint:"使用 print(\"Hello, Python!\")，注意大小寫與標點符號。",
+   solution:"print(\"Hello, Python!\")",
+   tests:[{inputs:[], expected:"Hello, Python!"}]},
+  {id:"ex02", title:"第 2 題：印出多行",
+   desc:"請用兩個 print() 印出兩行：\n我愛學 Python\n每天進步一點點",
+   starter:"",
+   hint:"每一個 print() 會印出一行。",
+   solution:"print(\"我愛學 Python\")\nprint(\"每天進步一點點\")",
+   tests:[{inputs:[], expected:"我愛學 Python\n每天進步一點點"}]},
+  {id:"ex03", title:"第 3 題：變數",
+   desc:"已經有兩個變數 name 和 age。請印出：\n我是小明，今年 15 歲\n（中間用全形逗號「，」）",
+   starter:"name = \"小明\"\nage = 15\n# 在下面印出結果\n",
+   hint:"可以用 f-string：print(f\"我是{name}，今年 {age} 歲\")，注意「今年」後面有一個空格。",
+   solution:"name = \"小明\"\nage = 15\nprint(f\"我是{name}，今年 {age} 歲\")",
+   tests:[{inputs:[], expected:"我是小明，今年 15 歲"}]},
+  {id:"ex04", title:"第 4 題：四則運算",
+   desc:"a = 17，b = 5。請依序印出四行：\na 加 b 的結果\na 減 b 的結果\na 乘 b 的結果\na 除以 b 的結果（用 /）",
+   starter:"a = 17\nb = 5\n",
+   hint:"加法 +、減法 -、乘法 *、除法 /。除法的結果會是小數。",
+   solution:"a = 17\nb = 5\nprint(a + b)\nprint(a - b)\nprint(a * b)\nprint(a / b)",
+   tests:[{inputs:[], expected:"22\n12\n85\n3.4"}]},
+  {id:"ex05", title:"第 5 題：整除與餘數",
+   desc:"有 23 顆糖果平分給 5 個人。請印出兩行：\n每人分到：4\n剩下：3",
+   starter:"candy = 23\npeople = 5\n",
+   hint:"整除用 //，餘數用 %。",
+   solution:"candy = 23\npeople = 5\nprint(\"每人分到：\", candy // people)\nprint(\"剩下：\", candy % people)",
+   tests:[{inputs:[], expected:"每人分到： 4\n剩下： 3"}]},
+  {id:"ex06", title:"第 6 題：使用 input() 輸入",
+   desc:"請用 input() 讀入一個名字，然後印出：\n你好，名字！\n例如輸入「小華」，輸出：你好，小華！",
+   starter:"name = input()\n",
+   hint:"name = input() 會把輸入的文字存進 name。",
+   solution:"name = input()\nprint(\"你好，\" + name + \"！\")",
+   tests:[{inputs:["小華"], expected:"你好，小華！"},{inputs:["Amy"], expected:"你好，Amy！"}]},
+  {id:"ex07", title:"第 7 題：輸入與型別轉換",
+   desc:"請讀入兩個整數（各一行），印出它們的總和（只印數字）。",
+   starter:"",
+   hint:"input() 讀進來的是文字，要用 int() 轉成整數才能相加。",
+   solution:"a = int(input())\nb = int(input())\nprint(a + b)",
+   tests:[{inputs:["3","5"], expected:"8"},{inputs:["-4","10"], expected:"6"},{inputs:["100","250"], expected:"350"}]},
+  {id:"ex08", title:"第 8 題：if 條件判斷",
+   desc:"請讀入一個整數，如果是偶數就印出「偶數」，如果是奇數就印出「奇數」。",
+   starter:"n = int(input())\n",
+   hint:"n % 2 == 0 表示偶數。記得 if 後面要加冒號，下一行要縮排。",
+   solution:"n = int(input())\nif n % 2 == 0:\n    print(\"偶數\")\nelse:\n    print(\"奇數\")",
+   tests:[{inputs:["4"], expected:"偶數"},{inputs:["7"], expected:"奇數"},{inputs:["0"], expected:"偶數"}]},
+  {id:"ex09", title:"第 9 題：if / elif / else",
+   desc:"請讀入一個分數（0～100 的整數），依下列規則印出等第：\n90 分以上：A\n80～89 分：B\n70～79 分：C\n60～69 分：D\n60 分以下：F",
+   starter:"score = int(input())\n",
+   hint:"從最高分開始判斷：if score >= 90: ... elif score >= 80: ...",
+   solution:"score = int(input())\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
+   tests:[{inputs:["95"], expected:"A"},{inputs:["80"], expected:"B"},{inputs:["72"], expected:"C"},{inputs:["60"], expected:"D"},{inputs:["30"], expected:"F"}]},
+  {id:"ex10", title:"第 10 題：for 迴圈",
+   desc:"請用 for 迴圈印出 1 到 5，每個數字一行。",
+   starter:"",
+   hint:"for i in range(1, 6): 會讓 i 依序變成 1、2、3、4、5。",
+   solution:"for i in range(1, 6):\n    print(i)",
+   tests:[{inputs:[], expected:"1\n2\n3\n4\n5"}]},
+  {id:"ex11", title:"第 11 題：累加總和",
+   desc:"請讀入一個正整數 n，計算 1 + 2 + … + n 的總和並印出。",
+   starter:"n = int(input())\ntotal = 0\n",
+   hint:"用 for i in range(1, n + 1): 把每個 i 加到 total。",
+   solution:"n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)",
+   tests:[{inputs:["5"], expected:"15"},{inputs:["1"], expected:"1"},{inputs:["100"], expected:"5050"}]},
+  {id:"ex12", title:"第 12 題：while 迴圈倒數",
+   desc:"請用 while 迴圈從 5 倒數到 1，每個數字一行，最後再印出一行「發射！」。",
+   starter:"",
+   hint:"n = 5，當 n >= 1 時印出 n，然後 n -= 1。",
+   solution:"n = 5\nwhile n >= 1:\n    print(n)\n    n -= 1\nprint(\"發射！\")",
+   tests:[{inputs:[], expected:"5\n4\n3\n2\n1\n發射！"}]},
+  {id:"ex13", title:"第 13 題：九九乘法表的一列",
+   desc:"請讀入一個整數 n，印出 n 的乘法表，共 9 行，格式如下（以 n = 3 為例）：\n3 x 1 = 3\n3 x 2 = 6\n…\n3 x 9 = 27\n（x 前後、= 前後各有一個空格）",
+   starter:"n = int(input())\n",
+   hint:"for i in range(1, 10): print(f\"{n} x {i} = {n * i}\")",
+   solution:"n = int(input())\nfor i in range(1, 10):\n    print(f\"{n} x {i} = {n * i}\")",
+   tests:[{inputs:["3"], expected:"3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n3 x 9 = 27"},
+          {inputs:["7"], expected:"7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63"}]},
+  {id:"ex14", title:"第 14 題：建立串列",
+   desc:"有一個串列 fruits = [\"蘋果\", \"香蕉\", \"橘子\"]。請印出三行：\n串列的長度\n第一個水果\n最後一個水果",
+   starter:"fruits = [\"蘋果\", \"香蕉\", \"橘子\"]\n",
+   hint:"長度用 len(fruits)，第一個是 fruits[0]，最後一個是 fruits[-1]。",
+   solution:"fruits = [\"蘋果\", \"香蕉\", \"橘子\"]\nprint(len(fruits))\nprint(fruits[0])\nprint(fruits[-1])",
+   tests:[{inputs:[], expected:"3\n蘋果\n橘子"}]},
+  {id:"ex15", title:"第 15 題：走訪串列",
+   desc:"scores = [80, 55, 92, 47, 68]。請依序檢查每個分數，及格（60 分以上）印出「分數 及格」，不及格印出「分數 不及格」。",
+   starter:"scores = [80, 55, 92, 47, 68]\n",
+   hint:"for s in scores: 可以逐一取出每個分數，再用 if 判斷。",
+   solution:"scores = [80, 55, 92, 47, 68]\nfor s in scores:\n    if s >= 60:\n        print(s, \"及格\")\n    else:\n        print(s, \"不及格\")",
+   tests:[{inputs:[], expected:"80 及格\n55 不及格\n92 及格\n47 不及格\n68 及格"}]},
+  {id:"ex16", title:"第 16 題：串列方法",
+   desc:"請讀入三個整數（各一行），放進一個串列，然後印出兩行：\n由小到大排序後的串列\n最大值\n例如輸入 5、1、3，輸出：\n[1, 3, 5]\n5",
+   starter:"nums = []\n",
+   hint:"用 nums.append(int(input())) 加入數字，nums.sort() 排序，max(nums) 取最大值。",
+   solution:"nums = []\nfor i in range(3):\n    nums.append(int(input()))\nnums.sort()\nprint(nums)\nprint(max(nums))",
+   tests:[{inputs:["5","1","3"], expected:"[1, 3, 5]\n5"},{inputs:["9","9","2"], expected:"[2, 9, 9]\n9"}]},
+  {id:"ex17", title:"第 17 題：字串索引與切片",
+   desc:"s = \"Python\"。請印出四行：\ns 的長度\n第一個字元\n最後一個字元\ns 反轉後的字串",
+   starter:"s = \"Python\"\n",
+   hint:"反轉可以用 s[::-1]。",
+   solution:"s = \"Python\"\nprint(len(s))\nprint(s[0])\nprint(s[-1])\nprint(s[::-1])",
+   tests:[{inputs:[], expected:"6\nP\nn\nnohtyP"}]},
+  {id:"ex18", title:"第 18 題：字串方法",
+   desc:"請讀入一行英文，印出兩行：\n全部轉成大寫\n單字的數量（以空白分隔）\n例如輸入 hello python world，輸出：\nHELLO PYTHON WORLD\n3",
+   starter:"text = input()\n",
+   hint:"text.upper() 轉大寫，len(text.split()) 可以算出單字數量。",
+   solution:"text = input()\nprint(text.upper())\nprint(len(text.split()))",
+   tests:[{inputs:["hello python world"], expected:"HELLO PYTHON WORLD\n3"},{inputs:["Hi"], expected:"HI\n1"}]},
+  {id:"ex19", title:"第 19 題：定義函式",
+   desc:"請定義一個函式 greet(name)，回傳字串「哈囉，名字！」。\n然後讀入一個名字，印出 greet(名字) 的結果。\n例如輸入「小美」，輸出：哈囉，小美！",
+   starter:"def greet(name):\n    # 在這裡回傳結果\n    pass\n\nname = input()\nprint(greet(name))\n",
+   hint:"用 return 回傳字串，例如 return \"哈囉，\" + name + \"！\"。",
+   solution:"def greet(name):\n    return \"哈囉，\" + name + \"！\"\n\nname = input()\nprint(greet(name))",
+   tests:[{inputs:["小美"], expected:"哈囉，小美！"},{inputs:["Tom"], expected:"哈囉，Tom！"}]},
+  {id:"ex20", title:"第 20 題：字典與綜合挑戰",
+   desc:"prices = {\"蘋果\": 30, \"香蕉\": 20, \"橘子\": 25}。\n請讀入一個水果名稱，如果字典裡有這個水果，印出「名稱：價格元」，否則印出「沒有這個水果」。\n例如輸入「香蕉」，輸出：香蕉：20元",
+   starter:"prices = {\"蘋果\": 30, \"香蕉\": 20, \"橘子\": 25}\nname = input()\n",
+   hint:"用 if name in prices: 判斷，prices[name] 可以取得價格。",
+   solution:"prices = {\"蘋果\": 30, \"香蕉\": 20, \"橘子\": 25}\nname = input()\nif name in prices:\n    print(f\"{name}：{prices[name]}元\")\nelse:\n    print(\"沒有這個水果\")",
+   tests:[{inputs:["香蕉"], expected:"香蕉：20元"},{inputs:["蘋果"], expected:"蘋果：30元"},{inputs:["西瓜"], expected:"沒有這個水果"}]}
+];
+const FREE_STARTER = "print(\"Hello, Python!\")\n";
+const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v0.29.2/full/";
+
+/* ===================== localStorage（安全包裝） ===================== */
+const Store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  clearAll(){ try{ Object.keys(localStorage).filter(k => k.startsWith("pypy.")).forEach(k => localStorage.removeItem(k)); }catch(e){} }
+};
+const KEY = { code: id => "pypy.code." + id, done: "pypy.done", cur: "pypy.current", mode: "pypy.mode", stdin: m => "pypy.stdin." + m };
+
+/* ===================== DOM ===================== */
+const $ = id => document.getElementById(id);
+const el = {
+  loading:$("loading"), loadingText:$("loadingText"), spinner:$("spinner"),
+  progress:$("progress"), modePractice:$("modePractice"), modeFree:$("modeFree"),
+  practicePanel:$("practicePanel"), freePanel:$("freePanel"),
+  prevBtn:$("prevBtn"), nextBtn:$("nextBtn"), select:$("exerciseSelect"),
+  exTitle:$("exTitle"), exDesc:$("exDesc"), hintBtn:$("hintBtn"), solutionBtn:$("solutionBtn"), hint:$("hint"), solution:$("solution"),
+  editor:$("editor"), resetCodeBtn:$("resetCodeBtn"), toolbar:$("toolbar"), stdin:$("stdin"),
+  runBtn:$("runBtn"), stopBtn:$("stopBtn"), clearBtn:$("clearBtn"), checkBtn:$("checkBtn"), checkSection:$("checkSection"),
+  output:$("output"), status:$("status"), testResults:$("testResults"), clearAllBtn:$("clearAllBtn")
+};
+
+/* ===================== 狀態 ===================== */
+let mode = Store.get(KEY.mode, "practice") === "free" ? "free" : "practice";
+let current = Math.min(Math.max(parseInt(Store.get(KEY.cur, 0), 10) || 0, 0), EXERCISES.length - 1);
+let done = Store.get(KEY.done, {});
+if (!done || typeof done !== "object") done = {};
+let ready = false;
+let busy = false;
+
+function currentId(){ return mode === "free" ? "free" : EXERCISES[current].id; }
+function starterFor(){ return mode === "free" ? FREE_STARTER : EXERCISES[current].starter; }
+
+/* ===================== 畫面渲染 ===================== */
+function renderSelect(){
+  el.select.innerHTML = "";
+  EXERCISES.forEach((ex, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = (done[ex.id] ? "✅ " : "") + ex.title;
+    el.select.appendChild(o);
+  });
+  el.select.value = String(current);
+}
+function renderProgress(){
+  const n = EXERCISES.filter(ex => done[ex.id]).length;
+  el.progress.textContent = "已完成 " + n + "/" + EXERCISES.length;
+}
+function renderExercise(){
+  const ex = EXERCISES[current];
+  el.exTitle.textContent = (done[ex.id] ? "✅ " : "") + ex.title;
+  el.exDesc.textContent = ex.desc;
+  el.hint.textContent = ex.hint;
+  el.solution.textContent = ex.solution;
+  el.hint.classList.add("hidden"); el.solution.classList.add("hidden");
+  el.hintBtn.textContent = "💡 顯示提示"; el.solutionBtn.textContent = "📖 查看參考解答";
+  el.prevBtn.disabled = current === 0;
+  el.nextBtn.disabled = current === EXERCISES.length - 1;
+  el.select.value = String(current);
+}
+function loadEditor(){
+  el.editor.value = Store.get(KEY.code(currentId()), starterFor());
+  el.stdin.value = Store.get(KEY.stdin(currentId()), "");
+  el.testResults.innerHTML = "";
+}
+function renderMode(){
+  const practice = mode === "practice";
+  el.modePractice.classList.toggle("active", practice);
+  el.modeFree.classList.toggle("active", !practice);
+  el.practicePanel.classList.toggle("hidden", !practice);
+  el.freePanel.classList.toggle("hidden", practice);
+  el.checkSection.classList.toggle("hidden", !practice);
+  el.resetCodeBtn.textContent = practice ? "↺ 重設本題程式碼" : "↺ 重設程式碼";
+}
+function saveEditor(){ Store.set(KEY.code(currentId()), el.editor.value); }
+
+/* ===================== 輸出 ===================== */
+function clearOutput(){ el.output.innerHTML = ""; el.status.textContent = ""; }
+function appendOut(text, cls){
+  if (!text) return;
+  const s = document.createElement("span");
+  if (cls) s.className = cls;
+  s.textContent = text;
+  el.output.appendChild(s);
+  el.output.scrollTop = el.output.scrollHeight;
+}
+
+/* ===================== Python Worker ===================== */
+const RUNNER_PY = String.raw`
+import sys, io, builtins, traceback
+from pyodide.ffi import run_sync
+
+def _make_input(lines, interactive, echo=True):
+    it = iter(lines)
+    def _input(prompt=''):
+        p = '' if prompt is None else str(prompt)
+        try:
+            v = next(it)
+            if echo:
+                print(p + v)
+            elif p:
+                print(p)
+            return v
+        except StopIteration:
+            pass
+        if interactive:
+            res = run_sync(_ask_input(p if p else '請輸入：'))
+            res = res.to_py() if hasattr(res, 'to_py') else res
+            if not res or res[0] == 'unavailable':
+                raise EOFError('EOF when reading a line（輸入資料不夠，請在「輸入資料」中多加幾行）')
+            if res[0] != 'ok':
+                raise EOFError('EOF when reading a line（已取消輸入）')
+            v = str(res[1])
+            print(p + v)
+            return v
+        raise EOFError('EOF when reading a line（輸入資料不夠，請在「輸入資料」中多加幾行）')
+    return _input
+
+def _norm(s):
+    s = s.replace('\r\n', '\n').replace('\r', '\n')
+    lines = [ln.rstrip() for ln in s.split('\n')]
+    return '\n'.join(lines).strip('\n')
+
+async def _run_code(code, lines, interactive, echo=True):
+    buf = io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    g = {'__name__': '__main__', '__builtins__': builtins}
+    builtins.input = _make_input(list(lines), interactive, echo)
+    ok = True
+    try:
+        compiled = compile(code, '<你的程式>', 'exec')
+        exec(compiled, g)
+    except BaseException:
+        ok = False
+        etype, evalue, tb = sys.exc_info()
+        tb2 = tb.tb_next if tb is not None else None
+        if isinstance(evalue, SyntaxError):
+            tb2 = None
+        # 只保留學生程式的框架，隱藏內部的 input() 等框架
+        frames = [f for f in traceback.extract_tb(tb2) if f.filename == '<你的程式>'] if tb2 is not None else []
+        print('Traceback (most recent call last):')
+        for f in frames:
+            print(f'  File "{f.filename}", line {f.lineno}, in {f.name}')
+            if f.line:
+                print('    ' + f.line.strip())
+        for ln in traceback.format_exception_only(etype, evalue):
+            print(ln, end='')
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+    return {'ok': ok, 'output': buf.getvalue()}
+
+async def _check_code(code, tests):
+    results = []
+    for t in tests:
+        r = await _run_code(code, list(t['inputs']), False, False)
+        actual = r['output']
+        passed = bool(r['ok']) and _norm(actual) == _norm(t['expected'])
+        results.append({'pass': passed, 'ok': bool(r['ok']), 'actual': actual})
+    return results
+`;
+
+const WORKER_SRC = String.raw`
+let pyodide = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.type === "init") {
+      importScripts(m.base + "pyodide.js");
+      pyodide = await loadPyodide({ indexURL: m.base });
+      self.askInput = (p) => new Promise((resolve) => {
+        if (!m.sab) { resolve(["unavailable"]); return; }
+        const sab = new Int32Array(m.sab);
+        const data = new Uint8Array(m.dataBuf);
+        const bytes = new TextEncoder().encode(String(p));
+        data.fill(0);
+        data.set(bytes.subarray(0, data.length - 1), 0);
+        Atomics.store(sab, 0, 1);
+        Atomics.notify(sab, 0);
+        Atomics.wait(sab, 1, 0);
+        const status = Atomics.load(sab, 2);
+        const len = Atomics.load(sab, 3);
+        Atomics.store(sab, 1, 0);
+        if (status !== 1) { resolve(["cancel"]); return; }
+        resolve(["ok", new TextDecoder().decode(new Uint8Array(data.subarray(0, len)))]);
+      });
+      await pyodide.runPythonAsync(m.runner);
+      pyodide.globals.set("_ask_input", self.askInput);
+      self.postMessage({ type: "ready" });
+    } else if (m.type === "run") {
+      const fn = pyodide.globals.get("_run_code");
+      const r = await fn(m.code, pyodide.toPy(m.inputs), !!m.sab);
+      const obj = r.toJs({ dict_converter: Object.fromEntries });
+      r.destroy(); fn.destroy();
+      self.postMessage({ type: "result", id: m.id, result: obj });
+    } else if (m.type === "check") {
+      const fn = pyodide.globals.get("_check_code");
+      const tests = m.tests.map(t => ({ inputs: t.inputs, expected: t.expected }));
+      const r = await fn(m.code, pyodide.toPy(tests));
+      const obj = r.toJs({ dict_converter: Object.fromEntries });
+      r.destroy(); fn.destroy();
+      self.postMessage({ type: "result", id: m.id, result: obj });
+    }
+  } catch (err) {
+    self.postMessage({ type: "error", id: m.id, message: String(err && err.message || err) });
+  }
+};
+`;
+
+let worker = null, sabOK = false, sab = null, dataBuf = null;
+let msgId = 0; const pending = {};
+
+function setupShared(){
+  try{
+    if (typeof SharedArrayBuffer === "undefined" || !self.crossOriginIsolated) return false;
+    sab = new SharedArrayBuffer(16);
+    dataBuf = new SharedArrayBuffer(65536);
+    return true;
+  }catch(e){ return false; }
+}
+
+function startPromptWatcher(){
+  if (!sabOK) return;
+  const ctl = new Int32Array(sab);
+  function handle(){
+    if (Atomics.load(ctl, 0) !== 1) return;
+    Atomics.store(ctl, 0, 0);
+    const data = new Uint8Array(dataBuf);
+    let end = data.indexOf(0); if (end < 0) end = data.length;
+    const promptText = new TextDecoder().decode(new Uint8Array(data.subarray(0, end))) || "請輸入：";
+    let ans = null;
+    try { ans = window.prompt(promptText); } catch(e){ ans = null; }
+    if (ans === null){ Atomics.store(ctl, 2, 0); Atomics.store(ctl, 3, 0); }
+    else {
+      const bytes = new TextEncoder().encode(ans).subarray(0, data.length);
+      data.set(bytes, 0);
+      Atomics.store(ctl, 2, 1); Atomics.store(ctl, 3, bytes.length);
+    }
+    Atomics.store(ctl, 1, 1);
+    Atomics.notify(ctl, 1);
+  }
+  if (typeof Atomics.waitAsync === "function") {
+    (function w(){
+      const r = Atomics.waitAsync(ctl, 0, 0);
+      if (r.async) r.value.then(() => { handle(); w(); });
+      else { handle(); setTimeout(w, 50); }
+    })();
+  } else {
+    setInterval(handle, 100);
+  }
+}
+
+function createWorker(){
+  return new Promise((resolve, reject) => {
+    const blob = new Blob([WORKER_SRC], { type: "text/javascript" });
+    worker = new Worker(URL.createObjectURL(blob));
+    worker.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "ready") { resolve(); return; }
+      if (m.type === "result" && pending[m.id]) { pending[m.id].resolve(m.result); delete pending[m.id]; }
+      if (m.type === "error") {
+        if (m.id && pending[m.id]) { pending[m.id].reject(new Error(m.message)); delete pending[m.id]; }
+        else reject(new Error(m.message));
+      }
+    };
+    worker.onerror = (e) => reject(new Error(e.message || "Worker error"));
+    worker.postMessage({ type: "init", base: PYODIDE_BASE, sab: sabOK ? sab : null, dataBuf: sabOK ? dataBuf : null, runner: RUNNER_PY });
+  });
+}
+function callWorker(msg){
+  return new Promise((resolve, reject) => {
+    const id = ++msgId;
+    pending[id] = { resolve, reject };
+    worker.postMessage(Object.assign({ id }, msg));
+  });
+}
+function setBusy(b){
+  busy = b;
+  el.runBtn.disabled = !ready || b;
+  el.checkBtn.disabled = !ready || b;
+  el.stopBtn.disabled = !(b && worker);
+  el.status.textContent = b ? "執行中…" : "";
+}
+async function stopWorker(reason){
+  if (worker) worker.terminate();
+  Object.values(pending).forEach(p => p.reject(new Error("__stopped__")));
+  for (const k in pending) delete pending[k];
+  if (sabOK) { const ctl = new Int32Array(sab); ctl[0] = 0; ctl[1] = 0; }
+  ready = false;
+  setBusy(false);
+  appendOut("\n" + reason + "\n", "err");
+  el.status.textContent = "正在重新載入 Python…";
+  try { await createWorker(); ready = true; el.status.textContent = ""; }
+  catch(e){ el.status.textContent = "重新載入失敗，請重新整理頁面"; }
+  setBusy(false);
+}
+
+/* ===================== 執行 / 檢查 ===================== */
+function splitStdin(text){
+  if (!text) return [];
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+async function runCode(){
+  if (!ready || busy) return;
+  saveEditor();
+  Store.set(KEY.stdin(currentId()), el.stdin.value);
+  clearOutput();
+  setBusy(true);
+  try{
+    const r = await callWorker({ type: "run", code: el.editor.value, inputs: splitStdin(el.stdin.value), sab: sabOK });
+    if (r.ok) {
+      appendOut(r.output || "（程式執行完成，沒有輸出）", r.output ? "" : "info");
+    } else {
+      const out = r.output;
+      let idx = out.lastIndexOf("Traceback (most recent call last)");
+      if (idx < 0) {
+        const mm = out.match(/(^|\n)(?=(SyntaxError|IndentationError|TabError):)/);
+        if (mm) idx = mm.index + mm[1].length;
+      }
+      if (idx >= 0) { appendOut(out.slice(0, idx)); appendOut(out.slice(idx), "err"); }
+      else appendOut(out, "err");
+    }
+  }catch(e){
+    if (e.message !== "__stopped__") appendOut("執行發生問題：" + e.message, "err");
+  }
+  setBusy(false);
+}
+async function checkCode(){
+  if (!ready || busy || mode !== "practice") return;
+  saveEditor();
+  clearOutput();
+  el.testResults.innerHTML = "";
+  setBusy(true);
+  const ex = EXERCISES[current];
+  try{
+    const results = await callWorker({ type: "check", code: el.editor.value, tests: ex.tests });
+    let allPass = true;
+    results.forEach((r, i) => {
+      const t = ex.tests[i];
+      const d = document.createElement("div");
+      d.className = "test " + (r.pass ? "pass" : "fail");
+      if (!r.pass) allPass = false;
+      const head = document.createElement("div");
+      head.className = "head";
+      head.textContent = (r.pass ? "✅" : "❌") + " 測試 " + (i + 1);
+      d.appendChild(head);
+      const pre = document.createElement("pre");
+      let txt = "";
+      if (t.inputs.length) txt += "輸入：" + t.inputs.join(" ⏎ ") + "\n";
+      if (!r.pass) {
+        txt += "預期輸出：\n" + t.expected + "\n";
+        txt += "你的輸出：\n" + (r.actual.trim() === "" ? "（沒有輸出）" : r.actual.replace(/\n$/, ""));
+      }
+      pre.textContent = txt;
+      if (txt) d.appendChild(pre);
+      el.testResults.appendChild(d);
+    });
+    const sum = document.createElement("div");
+    sum.className = "summary " + (allPass ? "ok" : "bad");
+    sum.id = "checkSummary";
+    const passed = results.filter(r => r.pass).length;
+    if (allPass) {
+      done[ex.id] = true; Store.set(KEY.done, done);
+      sum.textContent = "🎉 全部通過！（" + passed + "/" + results.length + "）";
+      renderSelect(); renderProgress();
+      el.exTitle.textContent = "✅ " + ex.title;
+    } else {
+      sum.textContent = "通過 " + passed + "/" + results.length + "，再試一次吧！";
+    }
+    el.testResults.appendChild(sum);
+  }catch(e){
+    if (e.message !== "__stopped__") appendOut("檢查發生問題：" + e.message, "err");
+  }
+  setBusy(false);
+}
+
+/* ===================== 快速插入工具列 ===================== */
+const KEYS = [
+  {k:"tab", label:"Tab", text:"    "},
+  {k:"colon", label:":", text:":"},
+  {k:"paren", label:"()", text:"()", back:1},
+  {k:"bracket", label:"[]", text:"[]", back:1},
+  {k:"brace", label:"{}", text:"{}", back:1},
+  {k:"dquote", label:'""', text:'""', back:1},
+  {k:"squote", label:"''", text:"''", back:1},
+  {k:"eq", label:"=", text:" = "},
+  {k:"plus", label:"+", text:" + "},
+  {k:"print", label:"print()", text:"print()", back:1},
+  {k:"input", label:"input()", text:"input()", back:1},
+  {k:"hash", label:"#", text:"# "},
+  {k:"comma", label:",", text:", "},
+  {k:"underscore", label:"_", text:"_"}
+];
+function insertText(text, back){
+  const ta = el.editor;
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const v = ta.value;
+  ta.value = v.slice(0, s) + text + v.slice(e);
+  const pos = s + text.length - (back || 0);
+  ta.focus();
+  try { ta.setSelectionRange(pos, pos); } catch(err){}
+  saveEditor();
+}
+KEYS.forEach(item => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = item.label; b.dataset.key = item.k;
+  b.setAttribute("aria-label", "插入 " + item.label);
+  b.addEventListener("pointerdown", ev => ev.preventDefault());
+  b.addEventListener("mousedown", ev => ev.preventDefault());
+  b.addEventListener("click", () => insertText(item.text, item.back));
+  el.toolbar.appendChild(b);
+});
+
+el.editor.addEventListener("keydown", ev => {
+  if (ev.key === "Tab") { ev.preventDefault(); insertText("    ", 0); }
+});
+el.editor.addEventListener("input", saveEditor);
+el.stdin.addEventListener("input", () => Store.set(KEY.stdin(currentId()), el.stdin.value));
+
+/* ===================== 事件 ===================== */
+function switchMode(m){
+  if (m === mode) return;
+  saveEditor();
+  mode = m; Store.set(KEY.mode, mode);
+  renderMode(); loadEditor(); clearOutput();
+}
+el.modePractice.addEventListener("click", () => switchMode("practice"));
+el.modeFree.addEventListener("click", () => switchMode("free"));
+function gotoExercise(i){
+  if (i < 0 || i >= EXERCISES.length) return;
+  saveEditor();
+  current = i; Store.set(KEY.cur, current);
+  renderExercise(); loadEditor(); clearOutput();
+}
+el.prevBtn.addEventListener("click", () => gotoExercise(current - 1));
+el.nextBtn.addEventListener("click", () => gotoExercise(current + 1));
+el.select.addEventListener("change", () => gotoExercise(parseInt(el.select.value, 10)));
+el.hintBtn.addEventListener("click", () => {
+  const h = el.hint.classList.toggle("hidden");
+  el.hintBtn.textContent = h ? "💡 顯示提示" : "💡 隱藏提示";
+});
+el.solutionBtn.addEventListener("click", () => {
+  const h = el.solution.classList.toggle("hidden");
+  el.solutionBtn.textContent = h ? "📖 查看參考解答" : "📖 隱藏參考解答";
+});
+el.resetCodeBtn.addEventListener("click", () => {
+  if (!confirm("確定要重設程式碼嗎？目前的內容會被清除。")) return;
+  el.editor.value = starterFor(); saveEditor(); el.editor.focus();
+});
+el.runBtn.addEventListener("click", runCode);
+el.checkBtn.addEventListener("click", checkCode);
+el.clearBtn.addEventListener("click", () => { clearOutput(); el.testResults.innerHTML = ""; });
+el.stopBtn.addEventListener("click", () => { if (busy && worker) stopWorker("■ 已停止執行（可能是無窮迴圈）"); });
+el.clearAllBtn.addEventListener("click", () => {
+  if (!confirm("確定要清除所有儲存的程式碼與完成紀錄嗎？")) return;
+  Store.clearAll();
+  done = {}; current = 0; mode = "practice";
+  renderMode(); renderSelect(); renderProgress(); renderExercise(); loadEditor(); clearOutput();
+});
+
+/* ===================== 啟動 ===================== */
+renderMode(); renderSelect(); renderProgress(); renderExercise(); loadEditor();
+
+(async function init(){
+  if (typeof Worker === "undefined") {
+    el.spinner.style.display = "none";
+    el.loadingText.textContent = "這個瀏覽器不支援 Web Worker，請改用較新的瀏覽器。";
+    return;
+  }
+  sabOK = setupShared();
+  if (!sabOK) {
+    $("stdinNote").textContent = "程式執行到 input() 時，會依序讀取這裡的每一行；如果資料不夠會出現錯誤，請先在這裡填好輸入資料。（若要讓 input() 跳出輸入視窗，這個網站的設定不支援跳出輸入視窗。）";
+  }
+  startPromptWatcher();
+  try{
+    await createWorker();
+    ready = true;
+    el.loading.classList.add("hidden");
+    setBusy(false);
+  }catch(e){
+    el.spinner.style.display = "none";
+    el.loadingText.innerHTML = "❌ Python 執行環境載入失敗<br><span class=\"small\">需要網路連線才能載入 Pyodide，請確認網路後重新整理頁面。</span>";
+  }
+})();
+
+window.__pyPractice = { isReady: () => ready, isBusy: () => busy, sabOK: () => sabOK, exercises: EXERCISES };
+</script>
+</body>
+</html>
